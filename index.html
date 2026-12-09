@@ -4,30 +4,204 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>gogois.art</title>
-    <style>
-        body {
-            background: #f8f5ef;
-            color: #51473d;
-            font-family: Georgia, serif;
-            text-align: center;
-            padding: 150px 20px;
-        }
-
-        h1 {
-            font-size: 65px;
-            font-weight: normal;
-        }
-
-        p {
-            color: #897d70;
-            font-family: Arial, sans-serif;
-        }
-    </style>
+    <meta name="description" content="Discover art, handmade creations and little things made with love.">
+    <title>gogois.art — A creative space</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <h1>gogois.art</h1>
+
+<header class="header">
+    <a href="#home" class="logo">gogois.art<span>♡</span></a>
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+    </nav>
+    <a href="#gallery" class="nav-button">Explore ↗</a>
+</header>
+
+<main>
+<section class="hero" id="home">
+    <div class="hero-content">
+        <p class="eyebrow">A LITTLE SPACE FOR CREATIVITY</p>
+        <h1>Creating little things<br>with a lot of love.</h1>
+        <p class="hero-description">
+            An ever-growing collection of art, crafts,
+            handmade creations and creative experiments.
+        </p>
+        <a href="#gallery" class="primary-button">Explore the gallery ↗</a>
+    </div>
+    <div class="hero-art">
+        <img src="https://placehold.co/700x800/e9dfd2/796756?text=Your+Creative+World"
+             alt="Creative collection" id="hero-image">
+        <span class="image-note">Made with creativity ♡</span>
+    </div>
+</section>
+
+<section class="intro">
+    <p>ART · CRAFTS · CREATIVITY · LITTLE JOYS</p>
+</section>
+
+<section class="gallery-section" id="gallery">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">THE COLLECTION</p>
+            <h2>Explore my world.</h2>
+            <p class="muted">Every creation has a story.</p>
+        </div>
+        <input id="search" type="search" placeholder="Search creations...">
+    </div>
+
+    <div class="filters" id="filters">
+        <button class="filter active" data-category="All">All</button>
+        <button class="filter" data-category="Art">Art</button>
+        <button class="filter" data-category="Crafts">Crafts</button>
+        <button class="filter" data-category="DIY">DIY</button>
+        <button class="filter" data-category="Handmade">Handmade</button>
+    </div>
+
+    <div class="gallery-grid" id="product-grid">
+        <p class="loading">Loading creations...</p>
+    </div>
+</section>
+
+<section class="feature">
+    <div>
+        <p class="eyebrow">A NOTE FROM THE CREATOR</p>
+        <h2>Creativity lives<br>in the little details.</h2>
+        <p>Made to express, explore and celebrate creativity.</p>
+    </div>
+    <div class="feature-decoration">✳</div>
+</section>
+
+<section class="about-section" id="about">
+    <p class="eyebrow">GET TO KNOW ME</p>
+    <h2>A little about this space.</h2>
+    <p id="about-text">
+        Welcome to gogois.art — a creative corner dedicated to
+        art, crafts, handmade creations and everything in between.
+        This is a space to share ideas, experiments and things
+        made with imagination.
+    </p>
+</section>
+
+<section class="contact-section" id="contact">
+    <p class="eyebrow">LET'S CONNECT</p>
+    <h2>Found something you love?</h2>
+    <p>Have a question or interested in a creation? Let's talk!</p>
+    <a id="instagram-button" class="primary-button"
+       href="https://instagram.com/" target="_blank">
+       Find me on Instagram ↗
+    </a>
+    <div class="qr-area">
+        <img id="instagram-qr" alt="Instagram QR code">
+        <p>Scan to visit my Instagram</p>
+    </div>
+</section>
+</main>
+
+<footer>
+    <a href="#home" class="logo">gogois.art♡</a>
     <p>A little space for creativity.</p>
-    <p>Something beautiful is coming soon ♡</p>
+    <p class="copyright">© 2026 gogois.art</p>
+    <a href="#admin" class="admin-link">Admin login</a>
+</footer>
+
+<!-- PRODUCT DETAILS -->
+<div class="modal" id="product-modal">
+    <div class="modal-content">
+        <button class="close-modal" id="close-modal">×</button>
+        <img id="modal-image" alt="Selected creation">
+        <div class="modal-info">
+            <p class="eyebrow" id="modal-category"></p>
+            <h2 id="modal-title"></h2>
+            <p id="modal-description"></p>
+            <h3 id="modal-price"></h3>
+            <a id="modal-order" class="primary-button" target="_blank">
+                Enquire on Instagram ↗
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div class="admin-page" id="admin-page">
+    <div class="admin-box">
+        <button id="admin-back" class="back-button">← Back to website</button>
+
+        <div id="login-panel">
+            <p class="eyebrow">PRIVATE ACCESS</p>
+            <h2>Welcome back.</h2>
+            <p>Sign in to manage gogois.art.</p>
+            <form id="login-form">
+                <input type="email" id="admin-email" placeholder="Email" required>
+                <input type="password" id="admin-password" placeholder="Password" required>
+                <button class="primary-button" type="submit">Sign in</button>
+            </form>
+        </div>
+
+        <div id="dashboard" hidden>
+            <div class="admin-heading">
+                <div>
+                    <p class="eyebrow">YOUR CONTROL CENTRE</p>
+                    <h2>Dashboard.</h2>
+                </div>
+                <button id="logout" class="secondary-button">Log out</button>
+            </div>
+
+            <div class="admin-tabs">
+                <button class="tab active" data-tab="manage">Products</button>
+                <button class="tab" data-tab="settings">Website settings</button>
+            </div>
+
+            <div id="manage-tab">
+                <h3>Add a creation</h3>
+                <form id="product-form">
+                    <input id="product-id" type="hidden">
+                    <label>Product title</label>
+                    <input id="product-title" required placeholder="e.g. Handmade journal">
+                    <label>Description</label>
+                    <textarea id="product-description" placeholder="Tell its story..."></textarea>
+                    <label>Category</label>
+                    <input id="product-category" required placeholder="Art, Crafts, DIY...">
+                    <label>Price (₹). Leave blank if not for sale.</label>
+                    <input id="product-price" type="number" min="0" step="0.01" placeholder="299">
+                    <label>Product image</label>
+                    <input id="product-image" type="file" accept="image/*">
+                    <label class="check-label">
+                        <input id="product-published" type="checkbox" checked>
+                        Show this creation on the website
+                    </label>
+                    <button class="primary-button" type="submit">Save creation</button>
+                    <button class="secondary-button" id="cancel-edit" type="button">Clear form</button>
+                </form>
+
+                <h3>Your creations</h3>
+                <div id="admin-products"></div>
+            </div>
+
+            <div id="settings-tab" hidden>
+                <h3>Website settings</h3>
+                <form id="settings-form">
+                    <label>Instagram profile URL</label>
+                    <input id="setting-instagram" type="url" placeholder="https://instagram.com/username">
+                    <label>About section</label>
+                    <textarea id="setting-about"></textarea>
+                    <label>Homepage tagline</label>
+                    <input id="setting-tagline">
+                    <button class="primary-button" type="submit">Save settings</button>
+                </form>
+            </div>
+
+            <p id="admin-message" role="status"></p>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="script.js"></script>
 </body>
 </html>
