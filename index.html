@@ -2,206 +2,833 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Discover art, handmade creations and little things made with love.">
-    <title>gogois.art — A creative space</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>gogois.art | A Creative Space</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --cream:#f8f5ef;
+  --white:#fffefa;
+  --brown:#594638;
+  --muted:#8c7969;
+  --line:#e8dfd3;
+  --dark:#302820;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:var(--cream);
+  color:var(--dark);
+  font-family:'DM Sans',sans-serif;
+}
+header {
+  padding:22px 7%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid var(--line);
+  background:var(--cream);
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+.logo {
+  font-family:'Playfair Display',serif;
+  font-size:29px;
+  color:var(--brown);
+  text-decoration:none;
+}
+nav { display:flex; gap:25px; align-items:center; }
+nav a {
+  text-decoration:none;
+  color:var(--brown);
+  font-size:13px;
+}
+button {
+  cursor:pointer;
+  font-family:inherit;
+}
+.admin-button,.primary {
+  background:var(--brown);
+  color:white;
+  border:0;
+  padding:12px 20px;
+  border-radius:3px;
+}
+.hero {
+  min-height:490px;
+  padding:100px 8%;
+  display:flex;
+  align-items:center;
+  background:var(--cream);
+}
+.hero-inner { max-width:680px; }
+.eyebrow {
+  text-transform:uppercase;
+  letter-spacing:3px;
+  font-size:11px;
+  color:var(--muted);
+}
+h1,h2,h3 {
+  font-family:'Playfair Display',serif;
+  font-weight:500;
+}
+h1 {
+  font-size:clamp(45px,7vw,76px);
+  line-height:1.12;
+  color:var(--brown);
+  margin:20px 0;
+}
+.hero p {
+  color:var(--muted);
+  line-height:1.8;
+  max-width:480px;
+}
+section { padding:65px 7%; }
+.section-heading {
+  text-align:center;
+  margin-bottom:35px;
+}
+.section-heading h2 {
+  font-size:38px;
+  color:var(--brown);
+  margin:10px 0;
+}
+.section-heading p {
+  color:var(--muted);
+  font-size:14px;
+}
+.filters {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-bottom:30px;
+}
+.filter {
+  border:1px solid var(--line);
+  background:transparent;
+  color:var(--brown);
+  padding:9px 17px;
+  border-radius:30px;
+}
+.filter.active {
+  background:var(--brown);
+  color:white;
+}
+.gallery {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:22px;
+}
+.art-card {
+  background:var(--white);
+  border:1px solid var(--line);
+}
+.art-card img {
+  width:100%;
+  aspect-ratio:4/5;
+  object-fit:cover;
+  display:block;
+  background:#eee8df;
+}
+.art-info { padding:17px; }
+.art-info h3 {
+  font-size:21px;
+  margin:0 0 8px;
+  color:var(--brown);
+}
+.art-info p {
+  font-size:13px;
+  line-height:1.6;
+  color:var(--muted);
+}
+.price {
+  font-size:13px;
+  color:var(--brown);
+  font-weight:700;
+}
+.empty {
+  text-align:center;
+  color:var(--muted);
+  grid-column:1/-1;
+  padding:45px 10px;
+}
+.about {
+  background:#eee8df;
+  text-align:center;
+}
+.about-inner {
+  max-width:700px;
+  margin:auto;
+}
+.about h2 {
+  font-size:42px;
+  color:var(--brown);
+}
+.about p {
+  line-height:1.9;
+  color:#756454;
+}
+.contact {
+  text-align:center;
+}
+.contact h2 {
+  font-size:38px;
+  color:var(--brown);
+}
+.contact a {
+  color:var(--brown);
+}
+.qr {
+  width:150px;
+  height:150px;
+  object-fit:contain;
+  margin:20px auto;
+  display:block;
+}
+footer {
+  padding:25px;
+  text-align:center;
+  color:var(--muted);
+  border-top:1px solid var(--line);
+  font-size:12px;
+}
+.panel {
+  display:none;
+  padding:35px 7%;
+  background:#eee8df;
+  min-height:400px;
+}
+.panel.visible { display:block; }
+.panel h2 { color:var(--brown); font-size:35px; }
+.admin-box {
+  background:var(--white);
+  border:1px solid var(--line);
+  padding:25px;
+  max-width:800px;
+  margin:20px auto;
+}
+.admin-box h3 { color:var(--brown); }
+input,textarea,select {
+  display:block;
+  width:100%;
+  padding:12px;
+  margin:8px 0 17px;
+  border:1px solid var(--line);
+  background:white;
+  font:14px 'DM Sans',sans-serif;
+  border-radius:3px;
+}
+textarea { min-height:90px; resize:vertical; }
+label {
+  display:block;
+  color:var(--brown);
+  font-size:13px;
+  font-weight:600;
+}
+.check-row {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:10px 0 18px;
+}
+.check-row input { width:auto; margin:0; }
+.secondary {
+  background:transparent;
+  border:1px solid var(--brown);
+  color:var(--brown);
+  padding:10px 16px;
+  margin:5px;
+}
+.danger {
+  background:#8b4037;
+  color:white;
+  border:0;
+  padding:10px 16px;
+  margin:5px;
+}
+.status {
+  font-size:13px;
+  color:var(--brown);
+  margin:12px 0;
+}
+.admin-item {
+  display:flex;
+  gap:15px;
+  align-items:center;
+  border-bottom:1px solid var(--line);
+  padding:15px 0;
+}
+.admin-item img {
+  width:65px;
+  height:75px;
+  object-fit:cover;
+}
+.admin-item div { flex:1; }
+.hidden { display:none !important; }
+
+@media(max-width:750px) {
+  header { padding:17px 5%; }
+  nav { gap:12px; }
+  nav a { font-size:11px; }
+  .logo { font-size:24px; }
+  .admin-button { padding:10px; font-size:11px; }
+  .hero { min-height:400px; padding:75px 7%; }
+  section { padding:50px 5%; }
+  .gallery { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .art-info { padding:12px; }
+  .art-info h3 { font-size:17px; }
+  .admin-box { padding:17px; }
+}
+@media(max-width:430px) {
+  nav a { display:none; }
+  .gallery { grid-template-columns:1fr 1fr; }
+}
+</style>
 </head>
+
 <body>
 
-<header class="header">
-    <a href="#home" class="logo">gogois.art<span>♡</span></a>
-    <nav>
-        <a href="#home">Home</a>
-        <a href="#gallery">Gallery</a>
-        <a href="#about">About</a>
-        <a href="#contact">Contact</a>
-    </nav>
-    <a href="#gallery" class="nav-button">Explore ↗</a>
+<header>
+  <a href="#" class="logo" id="logo">gogois.art</a>
+  <nav>
+    <a href="#gallery">Gallery</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+    <button class="admin-button" onclick="openAdmin()">Admin</button>
+  </nav>
 </header>
 
-<main>
-<section class="hero" id="home">
-    <div class="hero-content">
-        <p class="eyebrow">A LITTLE SPACE FOR CREATIVITY</p>
-        <h1>Creating little things<br>with a lot of love.</h1>
-        <p class="hero-description">
-            An ever-growing collection of art, crafts,
-            handmade creations and creative experiments.
-        </p>
-        <a href="#gallery" class="primary-button">Explore the gallery ↗</a>
+<main id="publicSite">
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="eyebrow">ART · CRAFT · CREATIVITY</div>
+      <h1 id="heroTitle">A little corner of creativity.</h1>
+      <p id="heroTagline">Art, handmade creations and little things made with love and imagination.</p>
+      <a href="#gallery"><button class="primary">Explore my work</button></a>
     </div>
-    <div class="hero-art">
-        <img src="https://placehold.co/700x800/e9dfd2/796756?text=Your+Creative+World"
-             alt="Creative collection" id="hero-image">
-        <span class="image-note">Made with creativity ♡</span>
-    </div>
-</section>
+  </div>
 
-<section class="intro">
-    <p>ART · CRAFTS · CREATIVITY · LITTLE JOYS</p>
-</section>
-
-<section class="gallery-section" id="gallery">
+  <section id="gallery">
     <div class="section-heading">
-        <div>
-            <p class="eyebrow">THE COLLECTION</p>
-            <h2>Explore my world.</h2>
-            <p class="muted">Every creation has a story.</p>
-        </div>
-        <input id="search" type="search" placeholder="Search creations...">
+      <div class="eyebrow">THE COLLECTION</div>
+      <h2>Things I've created</h2>
+      <p>A collection of art, crafts and handmade pieces.</p>
     </div>
-
-    <div class="filters" id="filters">
-        <button class="filter active" data-category="All">All</button>
-        <button class="filter" data-category="Art">Art</button>
-        <button class="filter" data-category="Crafts">Crafts</button>
-        <button class="filter" data-category="DIY">DIY</button>
-        <button class="filter" data-category="Handmade">Handmade</button>
+    <div class="filters" id="filters"></div>
+    <div class="gallery" id="galleryGrid">
+      <div class="empty">Loading the gallery...</div>
     </div>
+  </section>
 
-    <div class="gallery-grid" id="product-grid">
-        <p class="loading">Loading creations...</p>
+  <section class="about" id="about">
+    <div class="about-inner">
+      <div class="eyebrow">A LITTLE ABOUT ME</div>
+      <h2>Behind the creations</h2>
+      <p id="aboutText">Welcome to my creative space.</p>
     </div>
-</section>
+  </section>
 
-<section class="feature">
-    <div>
-        <p class="eyebrow">A NOTE FROM THE CREATOR</p>
-        <h2>Creativity lives<br>in the little details.</h2>
-        <p>Made to express, explore and celebrate creativity.</p>
-    </div>
-    <div class="feature-decoration">✳</div>
-</section>
-
-<section class="about-section" id="about">
-    <p class="eyebrow">GET TO KNOW ME</p>
-    <h2>A little about this space.</h2>
-    <p id="about-text">
-        Welcome to gogois.art — a creative corner dedicated to
-        art, crafts, handmade creations and everything in between.
-        This is a space to share ideas, experiments and things
-        made with imagination.
-    </p>
-</section>
-
-<section class="contact-section" id="contact">
-    <p class="eyebrow">LET'S CONNECT</p>
-    <h2>Found something you love?</h2>
-    <p>Have a question or interested in a creation? Let's talk!</p>
-    <a id="instagram-button" class="primary-button"
-       href="https://instagram.com/" target="_blank">
-       Find me on Instagram ↗
-    </a>
-    <div class="qr-area">
-        <img id="instagram-qr" alt="Instagram QR code">
-        <p>Scan to visit my Instagram</p>
-    </div>
-</section>
+  <section class="contact" id="contact">
+    <div class="eyebrow">LET'S CONNECT</div>
+    <h2>Something caught your eye?</h2>
+    <p>Get in touch for enquiries and orders.</p>
+    <p id="instagramLink"></p>
+    <p id="emailLink"></p>
+    <img id="qrImage" class="qr hidden" alt="Ordering QR code">
+    <p id="qrCaption" class="hidden">Scan to connect or place an order.</p>
+  </section>
 </main>
 
+<section class="panel" id="adminPanel">
+  <h2>Your creative studio</h2>
+  <p>Manage your website, gallery and brand settings.</p>
+
+  <div class="admin-box" id="loginBox">
+    <h3>Admin login</h3>
+    <form id="loginForm">
+      <label>Email</label>
+      <input type="email" id="loginEmail" required>
+      <label>Password</label>
+      <input type="password" id="loginPassword" required>
+      <button class="primary" type="submit">Sign in</button>
+    </form>
+    <p class="status" id="loginStatus"></p>
+    <button class="secondary" onclick="closeAdmin()">Back to website</button>
+  </div>
+
+  <div id="dashboard" class="hidden">
+
+    <div class="admin-box">
+      <h3>Manage artwork</h3>
+      <form id="artForm">
+        <input type="hidden" id="artId">
+
+        <label>Artwork title</label>
+        <input id="artTitle" required placeholder="Give your artwork a name">
+
+        <label>Description</label>
+        <textarea id="artDescription" placeholder="Tell us about this creation"></textarea>
+
+        <label>Category</label>
+        <select id="artCategory">
+          <option>Art</option>
+          <option>Crafts</option>
+          <option>DIY</option>
+          <option>Handmade</option>
+          <option>Other</option>
+        </select>
+
+        <label>Price (optional)</label>
+        <input id="artPrice" type="number" min="0" step="0.01" placeholder="Price in INR">
+
+        <label>Artwork photo</label>
+        <input id="artImage" type="file" accept="image/*">
+
+        <div class="check-row">
+          <input type="checkbox" id="artPublished" checked>
+          <label for="artPublished">Show this artwork publicly</label>
+        </div>
+
+        <button class="primary" type="submit">Save artwork</button>
+        <button class="secondary" type="button" onclick="resetArtForm()">Clear form</button>
+      </form>
+      <p class="status" id="artStatus"></p>
+    </div>
+
+    <div class="admin-box">
+      <h3>Your artwork collection</h3>
+      <div id="adminArtworkList">Loading...</div>
+    </div>
+
+    <div class="admin-box">
+      <h3>Website settings</h3>
+      <form id="settingsForm">
+        <label>Website name</label>
+        <input id="settingTitle" value="gogois.art">
+
+        <label>Homepage heading</label>
+        <input id="settingTagline">
+
+        <label>About section</label>
+        <textarea id="settingAbout"></textarea>
+
+        <label>Instagram profile URL</label>
+        <input id="settingInstagram" type="url" placeholder="https://instagram.com/youraccount">
+
+        <label>Contact email</label>
+        <input id="settingEmail" type="email">
+
+        <label>Ordering QR code image (optional)</label>
+        <input id="settingQR" type="file" accept="image/*">
+
+        <button class="primary" type="submit">Save website settings</button>
+      </form>
+      <p class="status" id="settingsStatus"></p>
+    </div>
+
+    <div class="admin-box">
+      <button class="danger" onclick="logout()">Sign out</button>
+    </div>
+  </div>
+</section>
+
 <footer>
-    <a href="#home" class="logo">gogois.art♡</a>
-    <p>A little space for creativity.</p>
-    <p class="copyright">© 2026 gogois.art</p>
-    <a href="#admin" class="admin-link">Admin login</a>
+  © <span id="year"></span> gogois.art · Made with creativity.
 </footer>
 
-<!-- PRODUCT DETAILS -->
-<div class="modal" id="product-modal">
-    <div class="modal-content">
-        <button class="close-modal" id="close-modal">×</button>
-        <img id="modal-image" alt="Selected creation">
-        <div class="modal-info">
-            <p class="eyebrow" id="modal-category"></p>
-            <h2 id="modal-title"></h2>
-            <p id="modal-description"></p>
-            <h3 id="modal-price"></h3>
-            <a id="modal-order" class="primary-button" target="_blank">
-                Enquire on Instagram ↗
-            </a>
-        </div>
-    </div>
-</div>
+<script>
+const SUPABASE_URL = "https://qlyhkwcvtsrdyvdgeszr.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Npf1h3vxnZC2oMX3aeO3AA_zLuIhXOU";
 
-<!-- ADMIN DASHBOARD -->
-<div class="admin-page" id="admin-page">
-    <div class="admin-box">
-        <button id="admin-back" class="back-button">← Back to website</button>
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        <div id="login-panel">
-            <p class="eyebrow">PRIVATE ACCESS</p>
-            <h2>Welcome back.</h2>
-            <p>Sign in to manage gogois.art.</p>
-            <form id="login-form">
-                <input type="email" id="admin-email" placeholder="Email" required>
-                <input type="password" id="admin-password" placeholder="Password" required>
-                <button class="primary-button" type="submit">Sign in</button>
-            </form>
-        </div>
+let currentArtworks = [];
+let activeCategory = "All";
 
-        <div id="dashboard" hidden>
-            <div class="admin-heading">
-                <div>
-                    <p class="eyebrow">YOUR CONTROL CENTRE</p>
-                    <h2>Dashboard.</h2>
-                </div>
-                <button id="logout" class="secondary-button">Log out</button>
-            </div>
+document.getElementById("year").textContent = new Date().getFullYear();
 
-            <div class="admin-tabs">
-                <button class="tab active" data-tab="manage">Products</button>
-                <button class="tab" data-tab="settings">Website settings</button>
-            </div>
+function setStatus(id, message) {
+  document.getElementById(id).textContent = message;
+}
 
-            <div id="manage-tab">
-                <h3>Add a creation</h3>
-                <form id="product-form">
-                    <input id="product-id" type="hidden">
-                    <label>Product title</label>
-                    <input id="product-title" required placeholder="e.g. Handmade journal">
-                    <label>Description</label>
-                    <textarea id="product-description" placeholder="Tell its story..."></textarea>
-                    <label>Category</label>
-                    <input id="product-category" required placeholder="Art, Crafts, DIY...">
-                    <label>Price (₹). Leave blank if not for sale.</label>
-                    <input id="product-price" type="number" min="0" step="0.01" placeholder="299">
-                    <label>Product image</label>
-                    <input id="product-image" type="file" accept="image/*">
-                    <label class="check-label">
-                        <input id="product-published" type="checkbox" checked>
-                        Show this creation on the website
-                    </label>
-                    <button class="primary-button" type="submit">Save creation</button>
-                    <button class="secondary-button" id="cancel-edit" type="button">Clear form</button>
-                </form>
+function openAdmin() {
+  document.getElementById("adminPanel").classList.add("visible");
+  document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"});
+}
 
-                <h3>Your creations</h3>
-                <div id="admin-products"></div>
-            </div>
+function closeAdmin() {
+  document.getElementById("adminPanel").classList.remove("visible");
+  document.getElementById("publicSite").scrollIntoView({behavior:"smooth"});
+}
 
-            <div id="settings-tab" hidden>
-                <h3>Website settings</h3>
-                <form id="settings-form">
-                    <label>Instagram profile URL</label>
-                    <input id="setting-instagram" type="url" placeholder="https://instagram.com/username">
-                    <label>About section</label>
-                    <textarea id="setting-about"></textarea>
-                    <label>Homepage tagline</label>
-                    <input id="setting-tagline">
-                    <button class="primary-button" type="submit">Save settings</button>
-                </form>
-            </div>
+function makeElement(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
 
-            <p id="admin-message" role="status"></p>
-        </div>
-    </div>
-</div>
+async function loadPublic() {
+  const {data:settings} = await db
+    .from("site_settings")
+    .select("*")
+    .eq("id", true)
+    .maybeSingle();
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="script.js"></script>
+  if (settings) {
+    document.getElementById("logo").textContent = settings.site_title || "gogois.art";
+    document.getElementById("heroTitle").textContent = settings.tagline || "A little corner of creativity.";
+    document.getElementById("heroTagline").textContent = "Art, handmade creations and little things made with love and imagination.";
+    document.getElementById("aboutText").textContent = settings.about_text || "";
+
+    const instagram = document.getElementById("instagramLink");
+    instagram.replaceChildren();
+    if (settings.instagram_url) {
+      const a = makeElement("a", "", "Visit my Instagram");
+      a.href = settings.instagram_url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      instagram.append(a);
+    }
+
+    const email = document.getElementById("emailLink");
+    email.replaceChildren();
+    if (settings.contact_email) {
+      const a = makeElement("a", "", settings.contact_email);
+      a.href = "mailto:" + settings.contact_email;
+      email.append(a);
+    }
+
+    const qr = document.getElementById("qrImage");
+    const qrCaption = document.getElementById("qrCaption");
+    if (settings.qr_image_url) {
+      qr.src = settings.qr_image_url;
+      qr.classList.remove("hidden");
+      qrCaption.classList.remove("hidden");
+    } else {
+      qr.classList.add("hidden");
+      qrCaption.classList.add("hidden");
+    }
+  }
+
+  const {data,error} = await db
+    .from("artworks")
+    .select("*")
+    .eq("is_published", true)
+    .order("created_at", {ascending:false});
+
+  if (error) {
+    document.getElementById("galleryGrid").textContent = "Unable to load the gallery.";
+    return;
+  }
+
+  currentArtworks = data || [];
+  renderFilters();
+  renderGallery();
+}
+
+function renderFilters() {
+  const container = document.getElementById("filters");
+  container.replaceChildren();
+
+  const categories = ["All", ...new Set(currentArtworks.map(a => a.category || "Other"))];
+
+  categories.forEach(category => {
+    const button = makeElement("button", "filter" + (activeCategory === category ? " active" : ""), category);
+    button.onclick = () => {
+      activeCategory = category;
+      renderFilters();
+      renderGallery();
+    };
+    container.append(button);
+  });
+}
+
+function renderGallery() {
+  const grid = document.getElementById("galleryGrid");
+  grid.replaceChildren();
+
+  const items = activeCategory === "All"
+    ? currentArtworks
+    : currentArtworks.filter(a => (a.category || "Other") === activeCategory);
+
+  if (!items.length) {
+    grid.append(makeElement("div", "empty", "New creations are coming soon."));
+    return;
+  }
+
+  items.forEach(art => {
+    const card = makeElement("article", "art-card");
+    const img = makeElement("img");
+    img.src = art.image_url;
+    img.alt = art.title;
+    img.loading = "lazy";
+
+    const info = makeElement("div", "art-info");
+    info.append(makeElement("h3", "", art.title));
+    if (art.description) info.append(makeElement("p", "", art.description));
+    if (art.price !== null && art.price !== undefined) {
+      info.append(makeElement("div", "price", "₹" + art.price));
+    }
+
+    card.append(img, info);
+    grid.append(card);
+  });
+}
+
+async function uploadImage(file, folder) {
+  if (!file) return null;
+
+  if (!file.type.startsWith("image/")) {
+    throw new Error("Please select an image file.");
+  }
+
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+  const path = folder + "/" + Date.now() + "-" + safeName;
+
+  const {error} = await db.storage
+    .from("art-images")
+    .upload(path, file, {upsert:false});
+
+  if (error) throw error;
+
+  const {data} = db.storage.from("art-images").getPublicUrl(path);
+  return data.publicUrl;
+}
+
+document.getElementById("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  setStatus("loginStatus", "Signing in...");
+
+  const email = document.getElementById("loginEmail").value;
+  const password = document.getElementById("loginPassword").value;
+
+  const {error} = await db.auth.signInWithPassword({email,password});
+
+  if (error) {
+    setStatus("loginStatus", error.message);
+    return;
+  }
+
+  await showDashboard();
+});
+
+async function showDashboard() {
+  document.getElementById("loginBox").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  await loadAdminArtworks();
+  await loadSettings();
+}
+
+async function loadAdminArtworks() {
+  const container = document.getElementById("adminArtworkList");
+  container.textContent = "Loading...";
+
+  const {data,error} = await db
+    .from("artworks")
+    .select("*")
+    .order("created_at", {ascending:false});
+
+  if (error) {
+    container.textContent = error.message;
+    return;
+  }
+
+  container.replaceChildren();
+
+  if (!data.length) {
+    container.textContent = "You haven't added any artwork yet.";
+    return;
+  }
+
+  data.forEach(art => {
+    const item = makeElement("div", "admin-item");
+    const img = makeElement("img");
+    img.src = art.image_url;
+    img.alt = art.title;
+
+    const details = makeElement("div");
+    details.append(makeElement("strong", "", art.title));
+    details.append(makeElement("p", "", art.category + " · " + (art.is_published ? "Published" : "Hidden")));
+
+    const edit = makeElement("button", "secondary", "Edit");
+    edit.onclick = () => editArtwork(art);
+
+    const del = makeElement("button", "danger", "Delete");
+    del.onclick = () => deleteArtwork(art.id);
+
+    item.append(img,details,edit,del);
+    container.append(item);
+  });
+}
+
+function editArtwork(art) {
+  document.getElementById("artId").value = art.id;
+  document.getElementById("artTitle").value = art.title;
+  document.getElementById("artDescription").value = art.description || "";
+  document.getElementById("artCategory").value = art.category || "Art";
+  document.getElementById("artPrice").value = art.price ?? "";
+  document.getElementById("artPublished").checked = art.is_published;
+  document.getElementById("artImage").value = "";
+  setStatus("artStatus", "Editing: " + art.title + ". Choose a new photo only if you want to replace the current one.");
+  document.getElementById("artForm").scrollIntoView({behavior:"smooth"});
+}
+
+function resetArtForm() {
+  document.getElementById("artForm").reset();
+  document.getElementById("artId").value = "";
+  setStatus("artStatus", "");
+}
+
+document.getElementById("artForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  setStatus("artStatus", "Saving artwork...");
+
+  try {
+    const id = document.getElementById("artId").value;
+    const file = document.getElementById("artImage").files[0];
+
+    let imageUrl = null;
+
+    if (file) {
+      imageUrl = await uploadImage(file, "artworks");
+    } else if (id) {
+      const existing = currentArtworks.find(a => a.id === id);
+      const {data,error} = await db.from("artworks").select("image_url").eq("id",id).single();
+      if (error) throw error;
+      imageUrl = data.image_url;
+    } else {
+      throw new Error("Please choose an artwork photo.");
+    }
+
+    const artwork = {
+      title:document.getElementById("artTitle").value.trim(),
+      description:document.getElementById("artDescription").value.trim(),
+      category:document.getElementById("artCategory").value,
+      price:document.getElementById("artPrice").value === "" ? null : Number(document.getElementById("artPrice").value),
+      is_published:document.getElementById("artPublished").checked,
+      image_url:imageUrl
+    };
+
+    let result;
+
+    if (id) {
+      result = await db.from("artworks").update(artwork).eq("id",id);
+    } else {
+      result = await db.from("artworks").insert(artwork);
+    }
+
+    if (result.error) throw result.error;
+
+    setStatus("artStatus", "Artwork saved successfully!");
+    resetArtForm();
+    await loadAdminArtworks();
+    await loadPublic();
+
+  } catch (error) {
+    setStatus("artStatus", error.message);
+  }
+});
+
+async function deleteArtwork(id) {
+  if (!confirm("Delete this artwork from your gallery?")) return;
+
+  const {error} = await db.from("artworks").delete().eq("id",id);
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  await loadAdminArtworks();
+  await loadPublic();
+}
+
+async function loadSettings() {
+  const {data,error} = await db
+    .from("site_settings")
+    .select("*")
+    .eq("id",true)
+    .single();
+
+  if (error) {
+    setStatus("settingsStatus", error.message);
+    return;
+  }
+
+  document.getElementById("settingTitle").value = data.site_title || "";
+  document.getElementById("settingTagline").value = data.tagline || "";
+  document.getElementById("settingAbout").value = data.about_text || "";
+  document.getElementById("settingInstagram").value = data.instagram_url || "";
+  document.getElementById("settingEmail").value = data.contact_email || "";
+}
+
+document.getElementById("settingsForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  setStatus("settingsStatus", "Saving settings...");
+
+  try {
+    const file = document.getElementById("settingQR").files[0];
+    let qrUrl;
+
+    if (file) {
+      qrUrl = await uploadImage(file, "qr-codes");
+    }
+
+    const settings = {
+      id:true,
+      site_title:document.getElementById("settingTitle").value.trim(),
+      tagline:document.getElementById("settingTagline").value.trim(),
+      about_text:document.getElementById("settingAbout").value.trim(),
+      instagram_url:document.getElementById("settingInstagram").value.trim(),
+      contact_email:document.getElementById("settingEmail").value.trim(),
+      updated_at:new Date().toISOString()
+    };
+
+    if (qrUrl) settings.qr_image_url = qrUrl;
+
+    const {error} = await db.from("site_settings")
+      .update(settings)
+      .eq("id",true);
+
+    if (error) throw error;
+
+    setStatus("settingsStatus", "Website settings saved!");
+    await loadPublic();
+
+  } catch (error) {
+    setStatus("settingsStatus", error.message);
+  }
+});
+
+async function logout() {
+  await db.auth.signOut();
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("loginBox").classList.remove("hidden");
+  document.getElementById("loginForm").reset();
+  setStatus("loginStatus", "You have signed out.");
+}
+
+async function start() {
+  await loadPublic();
+
+  const {data} = await db.auth.getSession();
+
+  if (data.session) {
+    openAdmin();
+    await showDashboard();
+  }
+}
+
+start();
+</script>
 </body>
 </html>
+
