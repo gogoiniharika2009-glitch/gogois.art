@@ -175,6 +175,45 @@ section { padding:65px 7%; }
   line-height:1.9;
   color:#756454;
 }
+.about-photo {
+  display:none;
+  width:min(220px,65%);
+  aspect-ratio:1;
+  object-fit:cover;
+  border-radius:50%;
+  margin:24px auto;
+  border:5px solid var(--white);
+}
+.reviews-section { background:var(--white); }
+.review-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:18px;
+}
+.review-card {
+  border:1px solid var(--line);
+  padding:22px;
+  background:var(--cream);
+}
+.review-stars { color:#9b7655; letter-spacing:3px; }
+.review-card h3 { margin:12px 0 6px; color:var(--brown); }
+.review-card p { color:var(--muted); line-height:1.7; white-space:pre-wrap; }
+.review-form {
+  max-width:620px;
+  margin:35px auto 0;
+  padding:24px;
+  background:var(--cream);
+  border:1px solid var(--line);
+}
+.review-form small { color:var(--muted); }
+.review-admin-item {
+  border-bottom:1px solid var(--line);
+  padding:15px 0;
+}
+.review-admin-item p { color:var(--muted); }
+@media(max-width:750px) {
+  .review-grid { grid-template-columns:1fr; }
+}
 .contact {
   text-align:center;
 }
@@ -300,6 +339,7 @@ label {
   <nav>
     <a href="#gallery">Gallery</a>
     <a href="#about">About</a>
+    <a href="#reviews">Reviews</a>
     <a href="#contact">Contact</a>
     <button class="admin-button" onclick="openAdmin()">Admin</button>
   </nav>
@@ -331,8 +371,38 @@ label {
     <div class="about-inner">
       <div class="eyebrow">A LITTLE ABOUT ME</div>
       <h2>Behind the creations</h2>
+      <img id="aboutPhoto" class="about-photo" alt="A photo of the creator">
       <p id="aboutText">Welcome to my creative space.</p>
     </div>
+  </section>
+
+  <section class="reviews-section" id="reviews">
+    <div class="section-heading">
+      <div class="eyebrow">KIND WORDS</div>
+      <h2>Reviews & little notes</h2>
+      <p>What people think about their experience.</p>
+    </div>
+    <div class="review-grid" id="publicReviews">
+      <div class="empty">Loading reviews...</div>
+    </div>
+    <form class="review-form" id="customerReviewForm">
+      <h3>Leave a review</h3>
+      <p><small>Your review will appear after it has been approved.</small></p>
+      <label for="customerReviewName">Your name</label>
+      <input id="customerReviewName" maxlength="60" required placeholder="Name">
+      <label for="customerReviewRating">Rating</label>
+      <select id="customerReviewRating" required>
+        <option value="5">★★★★★ — Loved it</option>
+        <option value="4">★★★★☆ — Really good</option>
+        <option value="3">★★★☆☆ — Good</option>
+        <option value="2">★★☆☆☆ — Could be better</option>
+        <option value="1">★☆☆☆☆ — Not for me</option>
+      </select>
+      <label for="customerReviewText">Your review</label>
+      <textarea id="customerReviewText" maxlength="1000" required placeholder="Share your experience..."></textarea>
+      <button class="primary" type="submit">Submit review</button>
+      <p class="status" id="customerReviewStatus" role="status"></p>
+    </form>
   </section>
 
   <section class="contact" id="contact">
@@ -419,6 +489,10 @@ label {
         <label>About section</label>
         <textarea id="settingAbout"></textarea>
 
+        <label>Your photo for the About section</label>
+        <input id="settingAboutPhoto" type="file" accept="image/*">
+        <small>Choose a clear photo. It will appear as a small round image.</small>
+
         <label>Instagram profile URL</label>
         <input id="settingInstagram" type="url" placeholder="https://instagram.com/youraccount">
 
@@ -431,6 +505,29 @@ label {
         <button class="primary" type="submit">Save website settings</button>
       </form>
       <p class="status" id="settingsStatus"></p>
+    </div>
+
+    <div class="admin-box">
+      <h3>Add your own review</h3>
+      <form id="ownerReviewForm">
+        <label>Name to display</label>
+        <input id="ownerReviewName" maxlength="60" required placeholder="e.g. The creator">
+        <label>Rating</label>
+        <select id="ownerReviewRating">
+          <option value="5">5 stars</option><option value="4">4 stars</option>
+          <option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option>
+        </select>
+        <label>Review</label>
+        <textarea id="ownerReviewText" maxlength="1000" required></textarea>
+        <button class="primary" type="submit">Publish my review</button>
+        <p class="status" id="ownerReviewStatus"></p>
+      </form>
+    </div>
+
+    <div class="admin-box">
+      <h3>Review moderation</h3>
+      <p>Approve customer reviews before they appear publicly.</p>
+      <div id="adminReviewsList">Loading reviews...</div>
     </div>
 
     <div class="admin-box">
@@ -506,6 +603,15 @@ async function loadPublic() {
       email.append(a);
     }
 
+    const aboutPhoto = document.getElementById("aboutPhoto");
+    if (settings.about_image_url) {
+      aboutPhoto.src = settings.about_image_url;
+      aboutPhoto.style.display = "block";
+    } else {
+      aboutPhoto.removeAttribute("src");
+      aboutPhoto.style.display = "none";
+    }
+
     const qr = document.getElementById("qrImage");
     const qrCaption = document.getElementById("qrCaption");
     if (settings.qr_image_url) {
@@ -532,6 +638,7 @@ async function loadPublic() {
   currentArtworks = data || [];
   renderFilters();
   renderGallery();
+  await loadPublicReviews();
 }
 
 function renderFilters() {
@@ -625,6 +732,7 @@ async function showDashboard() {
   document.getElementById("dashboard").classList.remove("hidden");
   await loadAdminArtworks();
   await loadSettings();
+  await loadAdminReviews();
 }
 
 async function loadAdminArtworks() {
@@ -776,10 +884,15 @@ document.getElementById("settingsForm").addEventListener("submit", async event =
 
   try {
     const file = document.getElementById("settingQR").files[0];
+    const aboutFile = document.getElementById("settingAboutPhoto").files[0];
     let qrUrl;
+    let aboutImageUrl;
 
     if (file) {
       qrUrl = await uploadImage(file, "qr-codes");
+    }
+    if (aboutFile) {
+      aboutImageUrl = await uploadImage(aboutFile, "about");
     }
 
     const settings = {
@@ -793,6 +906,7 @@ document.getElementById("settingsForm").addEventListener("submit", async event =
     };
 
     if (qrUrl) settings.qr_image_url = qrUrl;
+    if (aboutImageUrl) settings.about_image_url = aboutImageUrl;
 
     const {error} = await db.from("site_settings")
       .update(settings)
@@ -801,6 +915,8 @@ document.getElementById("settingsForm").addEventListener("submit", async event =
     if (error) throw error;
 
     setStatus("settingsStatus", "Website settings saved!");
+    document.getElementById("settingQR").value = "";
+    document.getElementById("settingAboutPhoto").value = "";
     await loadPublic();
 
   } catch (error) {
@@ -815,6 +931,117 @@ async function logout() {
   document.getElementById("loginForm").reset();
   setStatus("loginStatus", "You have signed out.");
 }
+
+
+async function loadPublicReviews() {
+  const container = document.getElementById("publicReviews");
+  const {data,error} = await db.from("reviews")
+    .select("id,customer_name,rating,review_text,created_at")
+    .eq("is_approved", true)
+    .order("created_at", {ascending:false});
+  container.replaceChildren();
+  if (error) {
+    container.append(makeElement("div","empty","Reviews are temporarily unavailable."));
+    return;
+  }
+  if (!data || !data.length) {
+    container.append(makeElement("div","empty","No reviews yet. Be the first to leave a kind note."));
+    return;
+  }
+  data.forEach(review => {
+    const card = makeElement("article","review-card");
+    card.append(makeElement("div","review-stars","★".repeat(review.rating) + "☆".repeat(5-review.rating)));
+    card.append(makeElement("h3","",review.customer_name));
+    card.append(makeElement("p","",review.review_text));
+    container.append(card);
+  });
+}
+
+document.getElementById("customerReviewForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const status = "customerReviewStatus";
+  setStatus(status,"Submitting your review...");
+  const review = {
+    customer_name:document.getElementById("customerReviewName").value.trim(),
+    rating:Number(document.getElementById("customerReviewRating").value),
+    review_text:document.getElementById("customerReviewText").value.trim(),
+    is_approved:false,
+    source:"customer"
+  };
+  const {error} = await db.from("reviews").insert(review);
+  if (error) {
+    setStatus(status,"Couldn't submit right now. Please try again later.");
+    return;
+  }
+  document.getElementById("customerReviewForm").reset();
+  setStatus(status,"Thank you! Your review has been sent for approval.");
+});
+
+async function loadAdminReviews() {
+  const container = document.getElementById("adminReviewsList");
+  container.textContent = "Loading reviews...";
+  const {data,error} = await db.from("reviews")
+    .select("*").order("created_at",{ascending:false});
+  if (error) {
+    container.textContent = "Unable to load reviews: " + error.message;
+    return;
+  }
+  container.replaceChildren();
+  if (!data || !data.length) {
+    container.textContent = "No reviews submitted yet.";
+    return;
+  }
+  data.forEach(review => {
+    const item = makeElement("div","review-admin-item");
+    const state = review.is_approved ? "Approved" : "Waiting for approval";
+    item.append(makeElement("strong","",review.customer_name + " · " + review.rating + "/5 · " + state));
+    item.append(makeElement("p","",review.review_text));
+    if (!review.is_approved) {
+      const approve = makeElement("button","secondary","Approve");
+      approve.onclick = () => moderateReview(review.id,true);
+      item.append(approve);
+    }
+    const remove = makeElement("button","danger","Delete");
+    remove.onclick = () => deleteReview(review.id);
+    item.append(remove);
+    container.append(item);
+  });
+}
+
+async function moderateReview(id, approved) {
+  const {error} = await db.from("reviews").update({is_approved:approved}).eq("id",id);
+  if (error) { alert("Couldn't update review: " + error.message); return; }
+  await loadAdminReviews();
+  await loadPublicReviews();
+}
+
+async function deleteReview(id) {
+  if (!confirm("Delete this review?")) return;
+  const {error} = await db.from("reviews").delete().eq("id",id);
+  if (error) { alert("Couldn't delete review: " + error.message); return; }
+  await loadAdminReviews();
+  await loadPublicReviews();
+}
+
+document.getElementById("ownerReviewForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  setStatus("ownerReviewStatus","Publishing...");
+  const {error} = await db.from("reviews").insert({
+    customer_name:document.getElementById("ownerReviewName").value.trim(),
+    rating:Number(document.getElementById("ownerReviewRating").value),
+    review_text:document.getElementById("ownerReviewText").value.trim(),
+    is_approved:true,
+    source:"owner"
+  });
+  if (error) {
+    setStatus("ownerReviewStatus","Couldn't publish: " + error.message);
+    return;
+  }
+  document.getElementById("ownerReviewForm").reset();
+  setStatus("ownerReviewStatus","Your review is now published.");
+  await loadAdminReviews();
+  await loadPublicReviews();
+});
 
 async function start() {
   await loadPublic();
