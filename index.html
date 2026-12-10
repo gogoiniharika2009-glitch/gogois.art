@@ -325,8 +325,43 @@ label {
   .art-info h3 { font-size:17px; }
   .admin-box { padding:17px; }
 }
+.menu-toggle {
+  display:none;
+  background:transparent;
+  color:var(--brown);
+  border:1px solid var(--line);
+  padding:9px 12px;
+  border-radius:3px;
+  font-size:13px;
+}
+@media(max-width:750px) {
+  header { position:sticky; }
+  .menu-toggle { display:block; }
+  header nav {
+    display:none;
+    position:absolute;
+    top:100%;
+    left:0;
+    right:0;
+    padding:16px 6%;
+    background:var(--cream);
+    border-bottom:1px solid var(--line);
+    flex-direction:column;
+    align-items:stretch;
+    gap:0;
+  }
+  header nav.open { display:flex; }
+  header nav a {
+    display:block;
+    padding:12px 4px;
+    font-size:14px;
+  }
+  header nav a.admin-button {
+    text-align:center;
+    margin-top:8px;
+  }
+}
 @media(max-width:430px) {
-  nav a { display:none; }
   .gallery { grid-template-columns:1fr 1fr; }
 }
 
@@ -363,7 +398,8 @@ nav a.admin-button { display:inline-block; text-decoration:none; }
 
 <header>
   <a href="#" class="logo" id="logo">gogois.art</a>
-  <nav>
+  <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="siteNav">Menu ☰</button>
+  <nav id="siteNav">
     <a href="/gallery">Gallery</a>
     <a href="/about">About</a>
     <a href="/reviews">Reviews</a>
@@ -577,6 +613,21 @@ let currentArtworks = [];
 let activeCategory = "All";
 
 document.getElementById("year").textContent = new Date().getFullYear();
+
+const menuToggle = document.getElementById("menuToggle");
+const siteNav = document.getElementById("siteNav");
+menuToggle.addEventListener("click", () => {
+  const isOpen = siteNav.classList.toggle("open");
+  menuToggle.setAttribute("aria-expanded", String(isOpen));
+  menuToggle.textContent = isOpen ? "Close ✕" : "Menu ☰";
+});
+siteNav.querySelectorAll("a").forEach(link => {
+  link.addEventListener("click", () => {
+    siteNav.classList.remove("open");
+    menuToggle.setAttribute("aria-expanded", "false");
+    menuToggle.textContent = "Menu ☰";
+  });
+});
 
 function setStatus(id, message) {
   document.getElementById(id).textContent = message;
