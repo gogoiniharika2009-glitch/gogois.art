@@ -329,6 +329,33 @@ label {
   nav a { display:none; }
   .gallery { grid-template-columns:1fr 1fr; }
 }
+
+/* Multi-page routes */
+body[data-page="home"] #gallery,
+body[data-page="home"] #about,
+body[data-page="home"] #reviews,
+body[data-page="home"] #contact,
+body[data-page="gallery"] .hero,
+body[data-page="gallery"] #about,
+body[data-page="gallery"] #reviews,
+body[data-page="gallery"] #contact,
+body[data-page="about"] .hero,
+body[data-page="about"] #gallery,
+body[data-page="about"] #reviews,
+body[data-page="about"] #contact,
+body[data-page="reviews"] .hero,
+body[data-page="reviews"] #gallery,
+body[data-page="reviews"] #about,
+body[data-page="reviews"] #contact,
+body[data-page="contact"] .hero,
+body[data-page="contact"] #gallery,
+body[data-page="contact"] #about,
+body[data-page="contact"] #reviews { display:none !important; }
+body[data-page="admin"] #publicSite { display:none !important; }
+body:not([data-page="admin"]) #adminPanel { display:none !important; }
+body[data-page="admin"] #adminPanel { display:block; }
+nav a.admin-button { display:inline-block; text-decoration:none; }
+
 </style>
 </head>
 
@@ -337,11 +364,11 @@ label {
 <header>
   <a href="#" class="logo" id="logo">gogois.art</a>
   <nav>
-    <a href="#gallery">Gallery</a>
-    <a href="#about">About</a>
-    <a href="#reviews">Reviews</a>
-    <a href="#contact">Contact</a>
-    <button class="admin-button" onclick="openAdmin()">Admin</button>
+    <a href="/gallery">Gallery</a>
+    <a href="/about">About</a>
+    <a href="/reviews">Reviews</a>
+    <a href="/contact">Contact</a>
+    <a class="admin-button" href="/admin">Admin sign in</a>
   </nav>
 </header>
 
@@ -351,7 +378,7 @@ label {
       <div class="eyebrow">ART · CRAFT · CREATIVITY</div>
       <h1 id="heroTitle">A little corner of creativity.</h1>
       <p id="heroTagline">Art, handmade creations and little things made with love and imagination.</p>
-      <a href="#gallery"><button class="primary">Explore my work</button></a>
+      <a href="/gallery"><button class="primary">Explore my work</button></a>
     </div>
   </div>
 
@@ -556,13 +583,11 @@ function setStatus(id, message) {
 }
 
 function openAdmin() {
-  document.getElementById("adminPanel").classList.add("visible");
-  document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"});
+  window.location.href = "/admin";
 }
 
 function closeAdmin() {
-  document.getElementById("adminPanel").classList.remove("visible");
-  document.getElementById("publicSite").scrollIntoView({behavior:"smooth"});
+  window.location.href = "/";
 }
 
 function makeElement(tag, className, text) {
@@ -1044,14 +1069,34 @@ document.getElementById("ownerReviewForm").addEventListener("submit", async even
 });
 
 async function start() {
-  await loadPublic();
+  const path = window.location.pathname.replace(/\/+$/, "") || "/";
+  const page = ["/", "/gallery", "/about", "/reviews", "/contact", "/admin"].includes(path)
+    ? (path === "/" ? "home" : path.slice(1))
+    : "not-found";
 
-  const {data} = await db.auth.getSession();
+  document.body.dataset.page = page;
 
-  if (data.session) {
-    openAdmin();
-    await showDashboard();
+  if (page === "not-found") {
+    document.getElementById("publicSite").innerHTML = '<section class="section-heading"><h2>Page not found</h2><p>The page you are looking for does not exist.</p><a href="/">Return home</a></section>';
+    document.getElementById("adminPanel").style.display = "none";
+    return;
   }
+
+  if (page === "admin") {
+    document.getElementById("publicSite").classList.add("hidden");
+    document.getElementById("adminPanel").classList.add("visible");
+    const {data} = await db.auth.getSession();
+    if (data.session) {
+      await showDashboard();
+    } else {
+      document.getElementById("loginBox").classList.remove("hidden");
+      document.getElementById("dashboard").classList.add("hidden");
+    }
+    return;
+  }
+
+  document.getElementById("adminPanel").style.display = "none";
+  await loadPublic();
 }
 
 start();
