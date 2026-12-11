@@ -258,6 +258,33 @@ section { padding:65px 7%; }
   margin:20px auto;
   display:block;
 }
+.social-qr-grid {
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  flex-wrap:wrap;
+  gap:34px;
+  margin-top:24px;
+}
+.social-qr-card {
+  width:210px;
+  padding:18px;
+  background:var(--white);
+  border:1px solid var(--line);
+}
+.social-qr-card h3 {
+  color:var(--brown);
+  font-size:19px;
+  margin:4px 0;
+}
+.social-qr-card p {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.6;
+  margin:8px 0;
+}
+.social-qr-card .qr { margin:14px auto; }
+.social-qr-card a { font-size:13px; }
 footer {
   padding:25px;
   text-align:center;
@@ -500,9 +527,21 @@ nav a.admin-button { display:inline-block; text-decoration:none; }
     <h2>Something caught your eye?</h2>
     <p>Get in touch for enquiries and orders.</p>
     <p id="instagramLink"></p>
+    <p id="facebookLink"></p>
     <p id="emailLink"></p>
-    <img id="qrImage" class="qr hidden" alt="Ordering QR code">
-    <p id="qrCaption" class="hidden">Scan to connect or place an order.</p>
+    <div class="social-qr-grid">
+      <div class="social-qr-card hidden" id="orderingQrCard">
+        <h3>Ordering QR</h3>
+        <img id="qrImage" class="qr" alt="Ordering QR code">
+        <p id="qrCaption">Scan to connect or place an order.</p>
+      </div>
+      <div class="social-qr-card" id="facebookQrCard">
+        <h3>Find us on Facebook</h3>
+        <img id="facebookQrImage" class="qr" alt="QR code linking to Gogoi's Facebook page">
+        <p>Scan to visit our Facebook page.</p>
+        <a id="facebookPageButton" href="https://www.facebook.com/share/1mz9pMrcnL/" target="_blank" rel="noopener noreferrer">Visit Facebook page</a>
+      </div>
+    </div>
   </section>
 </main>
 
@@ -654,6 +693,7 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentArtworks = [];
 let activeCategory = "All";
 let instagramProfileUrl = "https://www.instagram.com/";
+const facebookPageUrl = "https://www.facebook.com/share/1mz9pMrcnL/";
 
 document.getElementById("year").textContent = new Date().getFullYear();
 
@@ -715,6 +755,17 @@ async function loadPublic() {
       instagram.append(a);
     }
 
+    const facebook = document.getElementById("facebookLink");
+    facebook.replaceChildren();
+    const facebookAnchor = makeElement("a", "", "Visit my Facebook page");
+    facebookAnchor.href = facebookPageUrl;
+    facebookAnchor.target = "_blank";
+    facebookAnchor.rel = "noopener noreferrer";
+    facebook.append(facebookAnchor);
+
+    const facebookQr = document.getElementById("facebookQrImage");
+    facebookQr.src = "https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=" + encodeURIComponent(facebookPageUrl);
+
     const email = document.getElementById("emailLink");
     email.replaceChildren();
     if (settings.contact_email) {
@@ -733,14 +784,13 @@ async function loadPublic() {
     }
 
     const qr = document.getElementById("qrImage");
-    const qrCaption = document.getElementById("qrCaption");
+    const orderingQrCard = document.getElementById("orderingQrCard");
     if (settings.qr_image_url) {
       qr.src = settings.qr_image_url;
-      qr.classList.remove("hidden");
-      qrCaption.classList.remove("hidden");
+      orderingQrCard.classList.remove("hidden");
     } else {
-      qr.classList.add("hidden");
-      qrCaption.classList.add("hidden");
+      orderingQrCard.classList.add("hidden");
+      qr.removeAttribute("src");
     }
   }
 
