@@ -419,7 +419,50 @@ label {
   .gallery { grid-template-columns:1fr 1fr; }
 }
 
+/* Homepage category collection */
+.category-landing { padding:65px 7%; }
+.category-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:18px;
+}
+.category-card {
+  min-height:190px;
+  display:flex;
+  align-items:flex-end;
+  justify-content:flex-start;
+  padding:24px;
+  border:1px solid var(--line);
+  background:var(--white);
+  color:var(--brown);
+  text-decoration:none;
+  transition:transform .2s ease, box-shadow .2s ease;
+}
+.category-card:hover {
+  transform:translateY(-3px);
+  box-shadow:0 10px 25px #30282012;
+}
+.category-card span {
+  font-family:'Playfair Display',serif;
+  font-size:29px;
+}
+.category-card.explore-all {
+  background:#eee8df;
+}
+body[data-page="home"] #gallery { display:none !important; }
+@media(max-width:750px) {
+  .category-landing { padding:50px 5%; }
+  .category-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .category-card { min-height:150px; padding:17px; }
+  .category-card span { font-size:23px; }
+}
+@media(max-width:430px) {
+  .category-grid { grid-template-columns:1fr 1fr; }
+  .category-card { min-height:125px; }
+}
+
 /* Multi-page routes */
+body:not([data-page="home"]) #categoryLanding,
 body[data-page="home"] #gallery,
 body[data-page="home"] #about,
 body[data-page="home"] #reviews,
@@ -471,6 +514,17 @@ nav a.admin-button { display:inline-block; text-decoration:none; }
       <a href="/gallery"><button class="primary">Explore my work</button></a>
     </div>
   </div>
+
+  <section class="category-landing" id="categoryLanding">
+    <div class="section-heading">
+      <div class="eyebrow">FIND SOMETHING YOU LOVE</div>
+      <h2>Explore by category</h2>
+      <p>Take a look around and discover the things I've made.</p>
+    </div>
+    <div class="category-grid" id="categoryGrid">
+      <div class="empty">Loading categories...</div>
+    </div>
+  </section>
 
   <section id="gallery">
     <div class="section-heading">
@@ -806,9 +860,35 @@ async function loadPublic() {
   }
 
   currentArtworks = data || [];
+  renderCategoryLanding();
   renderFilters();
   renderGallery();
   await loadPublicReviews();
+}
+
+function renderCategoryLanding() {
+  const container = document.getElementById("categoryGrid");
+  if (!container) return;
+  container.replaceChildren();
+
+  const categories = [...new Set(currentArtworks.map(a => (a.category || "Other").trim()).filter(Boolean))]
+    .sort((a, b) => {
+      if (a.toLowerCase() === "art") return -1;
+      if (b.toLowerCase() === "art") return 1;
+      return a.localeCompare(b);
+    });
+
+  categories.forEach(category => {
+    const link = makeElement("a", "category-card");
+    link.href = "/gallery?category=" + encodeURIComponent(category);
+    link.append(makeElement("span", "", category));
+    container.append(link);
+  });
+
+  const explore = makeElement("a", "category-card explore-all");
+  explore.href = "/gallery";
+  explore.append(makeElement("span", "", "Explore All"));
+  container.append(explore);
 }
 
 function renderFilters() {
@@ -1268,6 +1348,10 @@ async function start() {
     : "not-found";
 
   document.body.dataset.page = page;
+  if (page === "gallery") {
+    const requestedCategory = new URLSearchParams(window.location.search).get("category");
+    if (requestedCategory) activeCategory = requestedCategory;
+  }
 
   if (page === "not-found") {
     document.getElementById("publicSite").innerHTML = '<section class="section-heading"><h2>Page not found</h2><p>The page you are looking for does not exist.</p><a href="/">Return home</a></section>';
