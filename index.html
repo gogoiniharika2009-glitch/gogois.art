@@ -419,6 +419,17 @@ label {
   .gallery { grid-template-columns:1fr 1fr; }
 }
 
+/* Featured announcement */
+.announcement-bar{position:relative;z-index:5;background:var(--brown);color:var(--white);border-bottom:1px solid var(--line)}
+.announcement-button{width:100%;min-height:58px;display:flex;align-items:center;justify-content:center;gap:18px;padding:13px 7%;border:0;background:transparent;color:inherit;text-align:center;cursor:pointer}
+.announcement-label{color:#e6cba8;font-size:10px;font-weight:700;letter-spacing:2px}
+.announcement-button-title{font-family:'Playfair Display',serif;font-size:17px}
+.announcement-arrow{color:#e6cba8;font-size:20px;transition:transform .2s ease}
+.announcement-button[aria-expanded="true"] .announcement-arrow{transform:rotate(45deg)}
+.announcement-details{max-width:850px;margin:0 auto;padding:0 7% 19px;color:var(--cream);text-align:center;line-height:1.7;white-space:pre-wrap}
+.announcement-details p{margin:0}
+@media(max-width:600px){.announcement-button{gap:10px;padding:12px 5%;flex-wrap:wrap}.announcement-label{font-size:9px}.announcement-button-title{font-size:15px}}
+
 /* Homepage category collection */
 .category-landing { padding:65px 7%; }
 .category-grid {
@@ -749,6 +760,20 @@ nav a.admin-button { display:inline-block; text-decoration:none; }
     </div>
 
     <div class="admin-box">
+      <h3>Announcement / New offers</h3>
+      <p>Publish an update or offer at the top of your homepage. It only appears when enabled.</p>
+      <form id="announcementForm">
+        <label>Button heading</label>
+        <input id="announcementTitleInput" maxlength="90" placeholder="e.g. New offers are here!">
+        <label>Announcement details</label>
+        <textarea id="announcementMessageInput" maxlength="700" placeholder="Write the offer, details or update visitors should see..."></textarea>
+        <div class="check-row"><input type="checkbox" id="announcementEnabled"><label for="announcementEnabled">Show announcement on the website</label></div>
+        <button class="primary" type="submit">Save announcement</button>
+      </form>
+      <p class="status" id="announcementStatus"></p>
+    </div>
+
+    <div class="admin-box">
       <h3>Add your own review</h3>
       <form id="ownerReviewForm">
         <label>Name to display</label>
@@ -828,12 +853,33 @@ function makeElement(tag, className, text) {
   return el;
 }
 
+function renderAnnouncement(settings) {
+  const bar = document.getElementById("announcementBar");
+  const title = (settings?.announcement_title || "").trim();
+  const message = (settings?.announcement_message || "").trim();
+  const enabled = settings?.announcement_enabled === true && title && message;
+  if (!enabled) { bar.classList.add("hidden"); return; }
+  document.getElementById("announcementButtonTitle").textContent = title;
+  document.getElementById("announcementMessage").textContent = message;
+  bar.classList.remove("hidden");
+}
+
+document.getElementById("announcementButton").addEventListener("click", () => {
+  const button = document.getElementById("announcementButton");
+  const details = document.getElementById("announcementDetails");
+  const expanded = button.getAttribute("aria-expanded") === "true";
+  button.setAttribute("aria-expanded", String(!expanded));
+  details.classList.toggle("hidden", expanded);
+});
+
 async function loadPublic() {
   const {data:settings} = await db
     .from("site_settings")
     .select("*")
     .eq("id", true)
     .maybeSingle();
+
+  renderAnnouncement(settings);
 
   if (settings) {
     instagramProfileUrl = settings.instagram_url || "https://www.instagram.com/";
@@ -1217,6 +1263,9 @@ async function loadSettings() {
   document.getElementById("settingAbout").value = data.about_text || "";
   document.getElementById("settingInstagram").value = data.instagram_url || "";
   document.getElementById("settingEmail").value = data.contact_email || "";
+  document.getElementById("announcementTitleInput").value = data.announcement_title || "";
+  document.getElementById("announcementMessageInput").value = data.announcement_message || "";
+  document.getElementById("announcementEnabled").checked = data.announcement_enabled === true;
 }
 
 document.getElementById("settingsForm").addEventListener("submit", async event => {
@@ -1243,6 +1292,9 @@ document.getElementById("settingsForm").addEventListener("submit", async event =
       about_text:document.getElementById("settingAbout").value.trim(),
       instagram_url:document.getElementById("settingInstagram").value.trim(),
       contact_email:document.getElementById("settingEmail").value.trim(),
+      announcement_title:document.getElementById("announcementTitleInput").value.trim(),
+      announcement_message:document.getElementById("announcementMessageInput").value.trim(),
+      announcement_enabled:document.getElementById("announcementEnabled").checked,
       updated_at:new Date().toISOString()
     };
 
