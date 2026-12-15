@@ -1521,7 +1521,8 @@ async function start() {
   await loadPublic();
 }
 
-start();
+// Wait until store.js has installed its dashboard hooks before initializing the page.
+window.addEventListener("DOMContentLoaded", start, {once:true});
 </script>
 <script src="/store.js"></script>
 </body>
