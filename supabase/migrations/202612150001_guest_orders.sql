@@ -18,12 +18,10 @@ create table if not exists public.orders (
   subtotal numeric(10,2) not null check (subtotal >= 0),
   delivery_charge numeric(10,2) not null default 0 check (delivery_charge >= 0),
   final_amount numeric(10,2) check (final_amount is null or final_amount >= 0),
-  payment_status text not null default 'pending'
-    check (payment_status in ('pending', 'paid', 'refunded')),
+  payment_status text not null default 'unpaid'
+    check (payment_status in ('unpaid', 'paid', 'cod')),
   order_status text not null default 'new'
     check (order_status in ('new', 'confirmed', 'preparing', 'shipped', 'completed', 'cancelled')),
-  payment_method text not null default 'manual_upi'
-    check (payment_method in ('manual_upi', 'other_agreed')),
   admin_note text not null default '' check (char_length(admin_note) <= 2000),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -176,7 +174,7 @@ begin
   return jsonb_build_object(
     'order_code', v_order_code,
     'subtotal', v_subtotal,
-    'payment_status', 'pending',
+    'payment_status', 'unpaid',
     'order_status', 'new'
   );
 end;
