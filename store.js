@@ -75,7 +75,7 @@
         <div><label for="storeCustomerPin">PIN code</label><input id="storeCustomerPin" maxlength="12" required inputmode="numeric" autocomplete="postal-code"></div>
         <div class="wide"><label for="storeCustomerNote">Additional note (optional)</label><textarea id="storeCustomerNote" maxlength="1000" placeholder="Gift note, delivery instructions, etc."></textarea></div>
       </div>
-      <p class="store-note">Orders outside Guwahati require 100% advance payment. For Guwahati, payment arrangements will be confirmed with you. Please wait for Gogoi's to confirm the final amount before paying.</p>
+      <p class="store-note">No online payment is collected on this website. Gogoi's will contact you to confirm your order and payment arrangements.</p>
       <button class="primary" id="storePlaceOrder" type="submit">Place order</button>
       <p class="status" id="storeCheckoutStatus" role="status"></p>
     </form>
@@ -212,7 +212,7 @@
       status.innerHTML = "";
       const summary = document.createElement("div");
       summary.className = "store-order-card";
-      summary.innerHTML = `<h3>Thank you for your order!</h3><p>Your Order ID is <strong>${escapeHtml(order.order_code || "submitted")}</strong>.</p><p>Items subtotal: <strong>${money(order.subtotal)}</strong></p><p>Payment status: Pending confirmation</p><p class="store-note">Gogoi's will contact you to confirm availability, delivery charges and the final amount. Please do not pay until the final amount is confirmed.</p>`;
+      summary.innerHTML = `<h3>Thank you for your order!</h3><p>Your Order ID is <strong>${escapeHtml(order.order_code || "submitted")}</strong>.</p><p>Items subtotal: <strong>${money(order.subtotal)}</strong></p><p>Payment status: Unpaid</p><p class="store-note">Gogoi's will contact you to confirm availability, delivery charges and the final amount. No payment is taken on this website.</p>`;
       const contact = document.createElement("a");
       contact.className = "primary";
       contact.href = instagram;
@@ -240,7 +240,7 @@
     const orders = data || [];
     const counts = {
       total:orders.length,
-      pending:orders.filter(o=>o.payment_status==="pending").length,
+      pending:orders.filter(o=>o.payment_status==="unpaid").length,
       paid:orders.filter(o=>o.payment_status==="paid").length,
       preparing:orders.filter(o=>["preparing","shipped"].includes(o.order_status)).length
     };
@@ -262,7 +262,7 @@
         <div class="store-order-actions">
           <label>Delivery charge <input type="number" min="0" step="0.01" data-delivery value="${Number(order.delivery_charge)}"></label>
           <label>Final amount <input type="number" min="0" step="0.01" data-final value="${order.final_amount==null?"":Number(order.final_amount)}"></label>
-          <label>Payment <select data-payment><option value="pending">Pending</option><option value="paid">Paid</option><option value="refunded">Refunded</option></select></label>
+          <label>Payment <select data-payment><option value="unpaid">Unpaid</option><option value="paid">Paid</option><option value="cod">COD</option></select></label>
           <label>Order status <select data-status><option>new</option><option>confirmed</option><option>preparing</option><option>shipped</option><option>completed</option><option>cancelled</option></select></label>
           <button type="button" class="primary" data-save>Save update</button>
           <button type="button" class="secondary" data-label>Print label</button>
@@ -288,7 +288,7 @@
     if(!label){alert("Please allow pop-ups to print the shipping label.");return;}
     label.document.write(`<!doctype html><html><head><title>Shipping label ${escapeHtml(order.order_code)}</title><style>
       @page{size:A6;margin:8mm}body{font:12px Arial,sans-serif;color:#222;margin:0}.label{border:1px solid #777;padding:14px;min-height:120mm}.brand{font: bold 23px Georgia;margin-bottom:4px}.small{font-size:10px;color:#555}.rule{border-top:1px solid #aaa;margin:12px 0}.to{font-size:18px;font-weight:bold;margin:8px 0}.address{font-size:14px;line-height:1.55;white-space:pre-wrap}.order{font-size:13px;font-weight:bold}.footer{margin-top:28px;font:italic 11px Georgia}
-    </style></head><body><div class="label"><div class="brand">Gogoi's</div><div class="small">ART · CRAFT · HANDMADE</div><div class="rule"></div><div class="small">SHIP TO</div><div class="to">${escapeHtml(order.customer_name)}</div><div class="address">${escapeHtml(order.address)}<br>PIN: ${escapeHtml(order.pincode)}<br>Phone: ${escapeHtml(order.phone)}</div><div class="rule"></div><div class="order">ORDER: ${escapeHtml(order.order_code)}</div><div class="order">PAYMENT: ${escapeHtml(order.payment_status==="paid"?"PREPAID":"PAYMENT PENDING — VERIFY")}</div><div class="footer">Made with care, packed for you.</div></div><script>window.onload=()=>window.print()<\/script></body></html>`);
+    </style></head><body><div class="label"><div class="brand">Gogoi's</div><div class="small">ART · CRAFT · HANDMADE</div><div class="rule"></div><div class="small">SHIP TO</div><div class="to">${escapeHtml(order.customer_name)}</div><div class="address">${escapeHtml(order.address)}<br>PIN: ${escapeHtml(order.pincode)}<br>Phone: ${escapeHtml(order.phone)}</div><div class="rule"></div><div class="order">ORDER: ${escapeHtml(order.order_code)}</div><div class="order">PAYMENT: ${escapeHtml(order.payment_status==="paid"?"PAID":order.payment_status==="cod"?"CASH ON DELIVERY":"UNPAID")}</div><div class="footer">Made with care, packed for you.</div></div><script>window.onload=()=>window.print()<\/script></body></html>`);
     label.document.close();
   }
 
@@ -298,7 +298,7 @@
       await originalShowDashboard();
       if (!document.getElementById("storeOrdersBox")) {
         const box=document.createElement("div");box.className="admin-box";box.id="storeOrdersBox";
-        box.innerHTML='<h3>Customer orders</h3><p>Review new orders, confirm delivery charges and verify payments manually.</p><div id="storeOrdersList">Loading orders…</div>';
+        box.innerHTML='<h3>Customer orders</h3><p>Manage orders and set payment status to Unpaid, Paid or COD. No online payments are collected.</p><div id="storeOrdersList">Loading orders…</div>';
         document.getElementById("dashboard").prepend(box);
       }
       await loadStoreOrders();
