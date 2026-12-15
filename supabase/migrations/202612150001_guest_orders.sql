@@ -117,8 +117,8 @@ begin
   if char_length(coalesce(p_customer_note, '')) > 1000 then
     raise exception 'The note is too long.';
   end if;
-  if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) < 1
-     or jsonb_array_length(p_items) > 30 then
+  if p_items is null or jsonb_typeof(p_items) is distinct from 'array'
+     or jsonb_array_length(p_items) < 1 or jsonb_array_length(p_items) > 30 then
     raise exception 'Your cart is empty or contains too many items.';
   end if;
 
