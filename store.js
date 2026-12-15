@@ -160,7 +160,7 @@
     window.renderGallery = function() {
       originalRenderGallery();
       document.querySelectorAll("#galleryGrid .art-card").forEach((card,index) => {
-        const visible = (activeCategory === "All" ? currentArtworks : currentArtworks.filter(a => (a.category || "Other") === window.activeCategory)) || [];
+        const visible = (activeCategory === "All" ? currentArtworks : currentArtworks.filter(a => (a.category || "Other") === activeCategory)) || [];
         const art = visible[index];
         if (!art || card.querySelector(".store-add-button")) return;
         const button = document.createElement("button");
@@ -181,7 +181,7 @@
     modalOrder.addEventListener("click", event => {
       event.preventDefault();
       const title = document.getElementById("modalArtTitle").textContent;
-      const art = (window.currentArtworks || []).find(item => item.title === title);
+      const art = (currentArtworks || []).find(item => item.title === title);
       if (art) { addToCart(art); document.getElementById("artworkModal").classList.remove("open"); }
     });
   }
@@ -220,7 +220,9 @@
       contact.rel = "noopener noreferrer";
       contact.textContent = "Contact Gogoi's on Instagram";
       summary.append(contact);
-      document.getElementById("storeCheckoutForm").replaceWith(summary);
+      document.getElementById("storeCheckoutSuccess")?.remove();
+      summary.id = "storeCheckoutSuccess";
+      document.getElementById("storeCheckoutForm").after(summary);
       button.disabled = false;
     } catch (error) {
       status.textContent = "We couldn't place the order: " + (error.message || "Please try again.");
@@ -272,7 +274,7 @@
         const delivery=Number(card.querySelector("[data-delivery]").value||0);
         const finalValue=card.querySelector("[data-final]").value;
         const update={delivery_charge:delivery,final_amount:finalValue===""?null:Number(finalValue),payment_status:card.querySelector("[data-payment]").value,order_status:card.querySelector("[data-status]").value,admin_note:card.querySelector("[data-note]").value,updated_at:new Date().toISOString()};
-        const {error}=await window.db.from("orders").update(update).eq("id",order.id);
+        const {error}=await db.from("orders").update(update).eq("id",order.id);
         if(error){alert("Couldn't update order: "+error.message);return;}
         await loadStoreOrders();
       });
