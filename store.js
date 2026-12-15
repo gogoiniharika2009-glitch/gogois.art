@@ -160,7 +160,7 @@
     window.renderGallery = function() {
       originalRenderGallery();
       document.querySelectorAll("#galleryGrid .art-card").forEach((card,index) => {
-        const visible = (window.activeCategory === "All" ? window.currentArtworks : window.currentArtworks.filter(a => (a.category || "Other") === window.activeCategory)) || [];
+        const visible = (activeCategory === "All" ? currentArtworks : currentArtworks.filter(a => (a.category || "Other") === window.activeCategory)) || [];
         const art = visible[index];
         if (!art || card.querySelector(".store-add-button")) return;
         const button = document.createElement("button");
@@ -195,7 +195,7 @@
     status.textContent = "Placing your order…";
     try {
       const items = cart.map(item => ({artwork_id:item.id,quantity:item.quantity}));
-      const {data,error} = await window.db.rpc("submit_gogois_order", {
+      const {data,error} = await db.rpc("submit_gogois_order", {
         p_customer_name:document.getElementById("storeCustomerName").value.trim(),
         p_phone:document.getElementById("storeCustomerPhone").value.trim(),
         p_address:document.getElementById("storeCustomerAddress").value.trim(),
@@ -208,7 +208,7 @@
       cart = [];
       saveCart();
       document.getElementById("storeCheckoutForm").reset();
-      const instagram = window.instagramProfileUrl || "https://www.instagram.com/";
+      const instagram = instagramProfileUrl || "https://www.instagram.com/";
       status.innerHTML = "";
       const summary = document.createElement("div");
       summary.className = "store-order-card";
@@ -232,7 +232,7 @@
     const host = document.getElementById("storeOrdersList");
     if (!host) return;
     host.textContent = "Loading orders…";
-    const {data,error} = await window.db.from("orders").select("*,order_items(*)").order("created_at",{ascending:false});
+    const {data,error} = await db.from("orders").select("*,order_items(*)").order("created_at",{ascending:false});
     if (error) { host.textContent = "Couldn't load orders: " + error.message; return; }
     host.replaceChildren();
     const orders = data || [];
@@ -290,9 +290,9 @@
     label.document.close();
   }
 
-  const originalShowDashboard = window.showDashboard;
+  const originalShowDashboard = showDashboard;
   if (typeof originalShowDashboard === "function") {
-    window.showDashboard = async function() {
+    showDashboard = async function() {
       await originalShowDashboard();
       if (!document.getElementById("storeOrdersBox")) {
         const box=document.createElement("div");box.className="admin-box";box.id="storeOrdersBox";
