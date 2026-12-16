@@ -560,7 +560,7 @@ nav a.admin-button { display:inline-block; text-decoration:none; }
     <a href="/about">About</a>
     <a href="/reviews">Reviews</a>
     <a href="/contact">Contact</a>
-    <a class="admin-button" href="/admin">Sign in</a>
+    <a class="admin-button" href="/admin">Admin</a>
   </nav>
 </header>
 
@@ -1521,8 +1521,10 @@ async function start() {
   await loadPublic();
 }
 
-start();
+// Wait until store.js has installed its dashboard hooks before initializing the page.
+window.addEventListener("DOMContentLoaded", start, {once:true});
 </script>
+<script src="/store.js"></script>
 </body>
 </html>
 
