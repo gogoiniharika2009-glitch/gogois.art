@@ -569,11 +569,11 @@ nav a.admin-button { display:inline-block; text-decoration:none; }
   <a href="#" class="logo" id="logo">gogois.art</a>
   <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="siteNav">Menu ☰</button>
   <nav id="siteNav">
-    <a href="/gallery">Gallery</a>
+    <a href="/gallery">Shop</a>
     <a href="/about">About</a>
     <a href="/reviews">Reviews</a>
     <a href="/contact">Contact</a>
-    <a class="admin-button" href="/admin">Sign in</a>
+    <a class="admin-button" href="/admin">sign in</a>
   </nav>
 </header>
 
@@ -1679,7 +1679,7 @@ async function start() {
 
   const adminNavLink = document.querySelector('a[href="/admin"]');
   const {data: initialAuth} = await db.auth.getSession();
-  if (adminNavLink && initialAuth.session) adminNavLink.textContent = "Admin";
+  if (adminNavLink && initialAuth.session) adminNavLink.textContent = "admin";
 
   if (page === "admin") {
     document.getElementById("publicSite").classList.add("hidden");
