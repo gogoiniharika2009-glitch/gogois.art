@@ -163,6 +163,19 @@ section { padding:65px 7%; }
 }
 .artwork-modal-order { display:inline-block; margin-top:22px; text-decoration:none; }
 #otherCategoryName { margin-top:8px; }
+.order-form { margin-top:18px; padding:18px; background:var(--cream); border:1px solid var(--line); }
+.order-form h3 { color:var(--brown); margin:0 0 14px; font-size:24px; }
+.order-form .order-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 14px; }
+.order-form .order-grid .full { grid-column:1/-1; }
+.order-form button { margin-top:8px; }
+.order-admin-item { border:1px solid var(--line); background:var(--cream); padding:16px; margin:12px 0; }
+.order-admin-top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
+.order-admin-item p { color:var(--muted); line-height:1.6; margin:7px 0; white-space:pre-wrap; }
+.order-admin-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:12px; }
+.order-admin-actions select { width:auto; min-width:145px; margin:0; }
+.order-admin-actions button { margin:0; }
+.order-total { color:var(--brown); font-weight:700; }
+@media(max-width:650px) { .order-form .order-grid { grid-template-columns:1fr; } .order-form .order-grid .full { grid-column:auto; } }
 @media(max-width:650px) {
   .artwork-modal-content { grid-template-columns:1fr; gap:16px; padding:18px; }
   .artwork-modal-content > img { height:260px; }
@@ -668,7 +681,25 @@ nav a.admin-button { display:inline-block; text-decoration:none; }
       <h2 id="modalArtTitle"></h2>
       <p id="modalArtDescription"></p>
       <p class="price" id="modalArtPrice"></p>
-      <a class="primary artwork-modal-order" id="modalArtOrder" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Visit Instagram to enquire / order</a>
+      <button class="primary artwork-modal-order" id="openOrderForm" type="button">Place an order</button>
+      <a class="artwork-modal-order" id="modalArtInstagram" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Or enquire through Instagram</a>
+      <form id="orderForm" class="order-form hidden">
+        <h3>Order this creation</h3>
+        <div class="order-grid">
+          <div><label for="orderCustomerName">Your name</label><input id="orderCustomerName" maxlength="100" required></div>
+          <div><label for="orderPhone">Phone / WhatsApp</label><input id="orderPhone" type="tel" maxlength="30" required></div>
+          <div><label for="orderEmail">Email (optional)</label><input id="orderEmail" type="email" maxlength="160"></div>
+          <div><label for="orderQuantity">Quantity</label><input id="orderQuantity" type="number" min="1" max="20" value="1" required></div>
+          <div class="full"><label for="orderAddress">Full delivery address</label><textarea id="orderAddress" maxlength="700" required></textarea></div>
+          <div><label for="orderCity">City</label><input id="orderCity" maxlength="100" required></div>
+          <div><label for="orderPostalCode">PIN code</label><input id="orderPostalCode" maxlength="12" required></div>
+          <div class="full"><label for="orderNotes">Additional notes (optional)</label><textarea id="orderNotes" maxlength="500"></textarea></div>
+        </div>
+        <p class="status" id="orderFormStatus" role="status"></p>
+        <button class="primary" id="submitOrder" type="submit">Submit order request</button>
+        <button class="secondary" id="cancelOrder" type="button">Cancel</button>
+        <small>Submitting an order does not take payment. We will contact you to confirm the order and payment details.</small>
+      </form>
     </div>
   </div>
 </div>
@@ -781,6 +812,12 @@ nav a.admin-button { display:inline-block; text-decoration:none; }
         <button class="primary" type="submit">Save announcement</button>
       </form>
       <p class="status" id="announcementStatus"></p>
+    </div>
+
+    <div class="admin-box">
+      <h3>Customer orders</h3>
+      <p>Review incoming orders, update payment and fulfilment status, and print shipping labels.</p>
+      <div id="adminOrdersList">Loading orders...</div>
     </div>
 
     <div class="admin-box">
@@ -1017,8 +1054,15 @@ function openArtworkDetails(art) {
   document.getElementById("modalArtTitle").textContent = art.title || "";
   document.getElementById("modalArtDescription").textContent = art.description || "";
   document.getElementById("modalArtPrice").textContent = art.price !== null && art.price !== undefined ? "₹" + art.price : "";
-  const orderLink = document.getElementById("modalArtOrder");
+  const orderLink = document.getElementById("modalArtInstagram");
   orderLink.href = instagramProfileUrl;
+  const orderForm = document.getElementById("orderForm");
+  orderForm.classList.add("hidden");
+  orderForm.reset();
+  document.getElementById("openOrderForm").classList.remove("hidden");
+  orderForm.dataset.artworkId = art.id;
+  orderForm.dataset.artworkTitle = art.title || "Artwork";
+  orderForm.dataset.artworkPrice = art.price === null || art.price === undefined ? "" : String(art.price);
   document.getElementById("artworkModal").classList.add("open");
   document.body.style.overflow = "hidden";
 }
@@ -1112,6 +1156,7 @@ async function showDashboard() {
   await loadAdminArtworks();
   await loadSettings();
   await loadAdminReviews();
+  await loadAdminOrders();
 }
 
 async function loadAdminArtworks() {
@@ -1484,6 +1529,136 @@ document.getElementById("ownerReviewForm").addEventListener("submit", async even
   setStatus("ownerReviewStatus","Your review is now published.");
   await loadAdminReviews();
   await loadPublicReviews();
+});
+
+function formatOrderDate(value) {
+  return value ? new Date(value).toLocaleString("en-IN", {dateStyle:"medium",timeStyle:"short"}) : "—";
+}
+
+async function loadAdminOrders() {
+  const container = document.getElementById("adminOrdersList");
+  container.textContent = "Loading orders...";
+  const {data,error} = await db.from("orders").select("*").order("created_at", {ascending:false});
+  if (error) {
+    container.textContent = "Orders are not available yet: " + error.message;
+    return;
+  }
+  container.replaceChildren();
+  if (!data || !data.length) {
+    container.textContent = "No orders received yet.";
+    return;
+  }
+  data.forEach(order => {
+    const item = makeElement("div","order-admin-item");
+    const top = makeElement("div","order-admin-top");
+    const heading = makeElement("strong","",order.artwork_title + " · " + formatOrderDate(order.created_at));
+    const total = makeElement("strong","order-total",order.total_amount === null ? "Price to be confirmed" : "₹" + Number(order.total_amount).toLocaleString("en-IN"));
+    top.append(heading,total);
+    item.append(top);
+    item.append(makeElement("p","", "Customer: " + order.customer_name + " · " + order.phone + (order.email ? " · " + order.email : "")));
+    item.append(makeElement("p","", "Quantity: " + order.quantity + "\nDelivery: " + order.address + ", " + order.city + " - " + order.postal_code));
+    if (order.notes) item.append(makeElement("p","", "Notes: " + order.notes));
+    const actions = makeElement("div","order-admin-actions");
+    const payment = document.createElement("select");
+    ["unpaid","paid","cod"].forEach(value => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = value === "cod" ? "COD" : value.charAt(0).toUpperCase() + value.slice(1);
+      payment.append(option);
+    });
+    payment.value = order.payment_status || "unpaid";
+    payment.setAttribute("aria-label","Payment status");
+    payment.onchange = () => updateOrderField(order.id,{payment_status:payment.value});
+    const fulfilment = document.createElement("select");
+    [["new","New"],["confirmed","Confirmed"],["processing","Processing"],["shipped","Shipped"],["completed","Completed"],["cancelled","Cancelled"]].forEach(([value,label]) => {
+      const option = document.createElement("option");
+      option.value = value; option.textContent = label; fulfilment.append(option);
+    });
+    fulfilment.value = order.order_status || "new";
+    fulfilment.setAttribute("aria-label","Order status");
+    fulfilment.onchange = () => updateOrderField(order.id,{order_status:fulfilment.value});
+    const print = makeElement("button","secondary","Print shipping label");
+    print.onclick = () => printShippingLabel(order);
+    actions.append(payment,fulfilment,print);
+    item.append(actions);
+    container.append(item);
+  });
+}
+
+async function updateOrderField(id, changes) {
+  const {error} = await db.from("orders").update(changes).eq("id",id);
+  if (error) { alert("Couldn't update order: " + error.message); return; }
+  await loadAdminOrders();
+}
+
+function printShippingLabel(order) {
+  const safe = value => String(value || "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[char]));
+  const label = window.open("", "_blank", "width=720,height=760");
+  if (!label) { alert("Please allow pop-ups to print the shipping label."); return; }
+  label.document.write(`<!doctype html><html><head><title>Shipping label</title><style>
+    body{font-family:Arial,sans-serif;color:#222;padding:28px}.label{border:2px solid #222;padding:24px;max-width:620px;margin:auto}
+    h1{font-size:22px;margin:0 0 8px}h2{font-size:15px;text-transform:uppercase;border-bottom:1px solid #aaa;padding-bottom:8px;margin-top:24px}
+    p{font-size:14px;line-height:1.55;margin:5px 0}.small{font-size:11px;color:#555}.strong{font-size:19px;font-weight:bold}
+    @media print{body{padding:0}.label{max-width:none;min-height:420px}}
+  </style></head><body><main class="label">
+    <h1>Gogoi's · Shipping label</h1><p class="small">Order ID: ${safe(order.id)}</p>
+    <h2>Ship to</h2><p class="strong">${safe(order.customer_name)}</p>
+    <p>${safe(order.address)}</p><p>${safe(order.city)} - ${safe(order.postal_code)}</p>
+    <p>Phone / WhatsApp: ${safe(order.phone)}</p>
+    <h2>Order details</h2><p>${safe(order.artwork_title)} × ${safe(order.quantity)}</p>
+    <p class="strong">${order.payment_status === "cod" ? "CASH ON DELIVERY" : order.payment_status === "paid" ? "PAID" : "PAYMENT PENDING"}</p>
+    <p>Total: ${order.total_amount === null ? "To be confirmed" : "₹" + Number(order.total_amount).toLocaleString("en-IN")}</p>
+    <p class="small">Please handle with care · Gogoi's</p>
+  </main><script>window.onload=()=>window.print()<\/script></body></html>`);
+  label.document.close();
+}
+
+document.getElementById("openOrderForm").addEventListener("click", () => {
+  document.getElementById("orderForm").classList.remove("hidden");
+  document.getElementById("openOrderForm").classList.add("hidden");
+  document.getElementById("orderCustomerName").focus();
+});
+document.getElementById("cancelOrder").addEventListener("click", () => {
+  document.getElementById("orderForm").classList.add("hidden");
+  document.getElementById("openOrderForm").classList.remove("hidden");
+});
+document.getElementById("orderForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const submit = document.getElementById("submitOrder");
+  submit.disabled = true;
+  setStatus("orderFormStatus","Submitting your order request...");
+  try {
+    const quantity = Number(document.getElementById("orderQuantity").value);
+    const rawPrice = form.dataset.artworkPrice;
+    const unitPrice = rawPrice === "" ? null : Number(rawPrice);
+    const order = {
+      artwork_id: form.dataset.artworkId,
+      artwork_title: form.dataset.artworkTitle,
+      unit_price: unitPrice,
+      quantity,
+      total_amount: unitPrice === null ? null : unitPrice * quantity,
+      customer_name: document.getElementById("orderCustomerName").value.trim(),
+      phone: document.getElementById("orderPhone").value.trim(),
+      email: document.getElementById("orderEmail").value.trim() || null,
+      address: document.getElementById("orderAddress").value.trim(),
+      city: document.getElementById("orderCity").value.trim(),
+      postal_code: document.getElementById("orderPostalCode").value.trim(),
+      notes: document.getElementById("orderNotes").value.trim(),
+      payment_status: "unpaid",
+      order_status: "new"
+    };
+    const {error} = await db.from("orders").insert(order);
+    if (error) throw error;
+    form.reset();
+    form.classList.add("hidden");
+    document.getElementById("openOrderForm").classList.remove("hidden");
+    setStatus("orderFormStatus","Your order request has been received. We will contact you to confirm details and payment. No payment was taken.");
+  } catch (error) {
+    setStatus("orderFormStatus","Couldn't submit the order: " + error.message);
+  } finally {
+    submit.disabled = false;
+  }
 });
 
 async function start() {
