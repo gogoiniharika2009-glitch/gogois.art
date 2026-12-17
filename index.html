@@ -1651,8 +1651,6 @@ document.getElementById("orderForm").addEventListener("submit", async event => {
     const {error} = await db.from("orders").insert(order);
     if (error) throw error;
     form.reset();
-    form.classList.add("hidden");
-    document.getElementById("openOrderForm").classList.remove("hidden");
     setStatus("orderFormStatus","Your order request has been received. We will contact you to confirm details and payment. No payment was taken.");
   } catch (error) {
     setStatus("orderFormStatus","Couldn't submit the order: " + error.message);
@@ -1678,6 +1676,10 @@ async function start() {
     document.getElementById("adminPanel").style.display = "none";
     return;
   }
+
+  const adminNavLink = document.querySelector('a[href="/admin"]');
+  const {data: initialAuth} = await db.auth.getSession();
+  if (adminNavLink && initialAuth.session) adminNavLink.textContent = "Admin";
 
   if (page === "admin") {
     document.getElementById("publicSite").classList.add("hidden");
